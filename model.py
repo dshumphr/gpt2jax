@@ -104,7 +104,8 @@ class MHA:
             q_blhk = apply_rope(q_blhk, q_blhk.shape[-1])
             k_blhk = apply_rope(k_blhk, k_blhk.shape[-1])
 
-        values_blhk = jax.nn.dot_product_attention(q_blhk, k_blhk, v_blhk, is_causal=True)
+        attn_impl = "cudnn" if (q_blhk.dtype in (jnp.bfloat16, jnp.float16) and jax.default_backend() == "gpu") else None
+        values_blhk = jax.nn.dot_product_attention(q_blhk, k_blhk, v_blhk, is_causal=True, implementation=attn_impl)
         out_ble = jnp.einsum('blhk,hke->ble', values_blhk, params['wo_hke']) + params['b_e']
         return out_ble
 
