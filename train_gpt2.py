@@ -4,7 +4,6 @@ import tiktoken
 import optax
 from typing import Dict, Any
 import time
-from flash_attention_jax import causal_flash_attention
 import os
 from model import Transformer
 import pickle
@@ -20,13 +19,14 @@ def check_nan(tensor, name):
 use_rope = True
 
 @jax.jit
+def compute_loss(params, x, y):
+    logits = Transformer.apply(params, x, use_rope)
+    loss = optax.softmax_cross_entropy_with_integer_labels(logits, y)
+    return jnp.mean(loss)
+
+@jax.jit
 def compute_loss_and_grads(params, x, y):
-    def loss_fn(params):
-        logits = Transformer.apply(params, x, use_rope)
-        loss = optax.softmax_cross_entropy_with_integer_labels(logits, y)
-        return jnp.mean(loss)
-    
-    loss, grads = jax.value_and_grad(loss_fn)(params)
+    loss, grads = jax.value_and_grad(compute_loss)(params, x, y)
     return loss, grads
 
 @jax.jit
@@ -41,7 +41,7 @@ def custom_choice(key, a, p):
     r = jax.random.uniform(key)
     return jnp.argmin(cum_probs < r)
 
-def sample(state, length):
+def sample(params, length):
     enc = tiktoken.get_encoding("gpt2")
     x = jnp.array([enc.encode("All:")])
     for i in range(length):
@@ -235,10 +235,11 @@ with open("loss_history.txt", "w") as loss_file:
         accumulated_loss = 0.0
 
         if (step + 1) % 1000 == 0:
+            valloader.reset()
             val_loss = 0.0
             for _ in range(accumulation_steps):
                 val_batch, val_targets = valloader.next_batch()
-                val_loss_step, _ = compute_loss_and_grads(params, val_batch, val_targets)
+                val_loss_step = compute_loss(params, val_batch, val_targets)
                 val_loss += val_loss_step
             val_loss /= accumulation_steps
             print(f"Step {step + 1}, Validation Loss: {val_loss:.4f}")
