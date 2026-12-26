@@ -3,3 +3,6 @@ tqdm
 jax[cuda12]
 optax
 tiktoken
+matplotlib
+pyarrow
+requests

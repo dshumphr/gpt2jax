@@ -142,9 +142,10 @@ class LayerNorm:
 
     @staticmethod
     def apply(params, x_ble):
-        mean_bl = jnp.mean(x_ble, axis=-1, keepdims=True)
-        var_bl = jnp.var(x_ble, axis=-1, keepdims=True)
-        norm_ble = (x_ble - mean_bl) * jax.lax.rsqrt(var_bl + LayerNorm.eps)
+        x_f32 = x_ble.astype(jnp.float32)
+        mean_bl = jnp.mean(x_f32, axis=-1, keepdims=True)
+        var_bl = jnp.var(x_f32, axis=-1, keepdims=True)
+        norm_ble = ((x_f32 - mean_bl) * jax.lax.rsqrt(var_bl + LayerNorm.eps)).astype(x_ble.dtype)
         y_ble = params['gamma_e'] * norm_ble + params['beta_e']
         return y_ble
 
@@ -159,8 +160,9 @@ class RMSNorm:
 
     @staticmethod
     def apply(params, x_ble):
-        ms = jnp.mean(jnp.square(x_ble), axis=-1, keepdims=True)
-        norm_ble = x_ble * jax.lax.rsqrt(ms + RMSNorm.eps)
+        x_f32 = x_ble.astype(jnp.float32)
+        ms = jnp.mean(jnp.square(x_f32), axis=-1, keepdims=True)
+        norm_ble = (x_f32 * jax.lax.rsqrt(ms + RMSNorm.eps)).astype(x_ble.dtype)
         y_ble = params['gamma_e'] * norm_ble
         return y_ble
 
