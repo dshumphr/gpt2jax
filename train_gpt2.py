@@ -28,25 +28,25 @@ def _cast_params(params, dtype):
         return params
     return jax.tree.map(lambda a: a.astype(dtype) if jnp.issubdtype(a.dtype, jnp.floating) else a, params)
 
-def _loss_from_cast_params(model_params, x, y, use_rope=True):
-    logits = Transformer.apply(model_params, x, use_rope)
+def _loss_from_cast_params(model_params, x, y, use_rope=True, apply_fn=None):
+    logits = (apply_fn or Transformer.apply)(model_params, x, use_rope)
     loss = optax.softmax_cross_entropy_with_integer_labels(logits.astype(jnp.float32), y)
     return jnp.mean(loss)
 
-@functools.partial(jax.jit, static_argnames=("use_rope", "compute_dtype"))
-def compute_loss(params, x, y, use_rope=use_rope, compute_dtype=DEFAULT_COMPUTE_DTYPE):
+@functools.partial(jax.jit, static_argnames=("use_rope", "compute_dtype", "apply_fn"))
+def compute_loss(params, x, y, use_rope=use_rope, compute_dtype=DEFAULT_COMPUTE_DTYPE, apply_fn=None):
     model_params = _cast_params(params, compute_dtype)
-    return _loss_from_cast_params(model_params, x, y, use_rope=use_rope)
+    return _loss_from_cast_params(model_params, x, y, use_rope=use_rope, apply_fn=apply_fn)
 
-@functools.partial(jax.jit, static_argnames=("use_rope", "compute_dtype"))
-def compute_loss_and_grads(params, x, y, use_rope=use_rope, compute_dtype=DEFAULT_COMPUTE_DTYPE):
+@functools.partial(jax.jit, static_argnames=("use_rope", "compute_dtype", "apply_fn"))
+def compute_loss_and_grads(params, x, y, use_rope=use_rope, compute_dtype=DEFAULT_COMPUTE_DTYPE, apply_fn=None):
     def loss_fn(p):
-        return _loss_from_cast_params(_cast_params(p, compute_dtype), x, y, use_rope=use_rope)
+        return _loss_from_cast_params(_cast_params(p, compute_dtype), x, y, use_rope=use_rope, apply_fn=apply_fn)
     return jax.value_and_grad(loss_fn)(params)
 
-def make_train_step(optimizer, use_rope=True, compute_dtype=DEFAULT_COMPUTE_DTYPE):
+def make_train_step(optimizer, use_rope=True, compute_dtype=DEFAULT_COMPUTE_DTYPE, apply_fn=None):
     def micro_loss(model_params, x, y):
-        return _loss_from_cast_params(model_params, x, y, use_rope=use_rope)
+        return _loss_from_cast_params(model_params, x, y, use_rope=use_rope, apply_fn=apply_fn)
 
     value_and_grad = jax.value_and_grad(micro_loss)
 
@@ -74,13 +74,13 @@ def make_train_step(optimizer, use_rope=True, compute_dtype=DEFAULT_COMPUTE_DTYP
 
     return train_step
 
-@functools.partial(jax.jit, static_argnames=("use_rope", "compute_dtype"))
-def compute_macro_loss(params, x_mb, y_mb, use_rope=True, compute_dtype=DEFAULT_COMPUTE_DTYPE):
+@functools.partial(jax.jit, static_argnames=("use_rope", "compute_dtype", "apply_fn"))
+def compute_macro_loss(params, x_mb, y_mb, use_rope=True, compute_dtype=DEFAULT_COMPUTE_DTYPE, apply_fn=None):
     model_params = _cast_params(params, compute_dtype)
 
     def body(acc_loss, batch):
         x_b, y_b = batch
-        return acc_loss + _loss_from_cast_params(model_params, x_b, y_b, use_rope=use_rope), None
+        return acc_loss + _loss_from_cast_params(model_params, x_b, y_b, use_rope=use_rope, apply_fn=apply_fn), None
 
     sum_loss, _ = jax.lax.scan(body, jnp.array(0.0, dtype=jnp.float32), (x_mb, y_mb))
     return sum_loss / x_mb.shape[0]
@@ -200,12 +200,12 @@ def visualize_loss(loss_file_path):
     plt.close()
 
 # Helper function for hellaswag evaluation (batched + length-bucketed)
-@functools.partial(jax.jit, static_argnames=("use_rope", "compute_dtype"))
-def hellaswag_batch_preds(params, tokens_b4l, mask_b4l, use_rope=True, compute_dtype=DEFAULT_COMPUTE_DTYPE):
+@functools.partial(jax.jit, static_argnames=("use_rope", "compute_dtype", "apply_fn"))
+def hellaswag_batch_preds(params, tokens_b4l, mask_b4l, use_rope=True, compute_dtype=DEFAULT_COMPUTE_DTYPE, apply_fn=None):
     b, c, l = tokens_b4l.shape
     model_params = _cast_params(params, compute_dtype)
     flat_tokens = tokens_b4l.reshape(b * c, l)
-    logits = Transformer.apply(model_params, flat_tokens, use_rope).astype(jnp.float32)
+    logits = (apply_fn or Transformer.apply)(model_params, flat_tokens, use_rope).astype(jnp.float32)
     shift_logits = logits[:, :-1, :]
     shift_tokens = flat_tokens[:, 1:]
     shift_losses = optax.softmax_cross_entropy_with_integer_labels(shift_logits, shift_tokens)
@@ -216,12 +216,12 @@ def hellaswag_batch_preds(params, tokens_b4l, mask_b4l, use_rope=True, compute_d
     return jnp.argmin(avg_loss, axis=-1)
 
 # Hellaswag evaluation function
-def evaluate_hellaswag(params, use_rope=True, compute_dtype=DEFAULT_COMPUTE_DTYPE, batch_size=32, split="val"):
+def evaluate_hellaswag(params, use_rope=True, compute_dtype=DEFAULT_COMPUTE_DTYPE, batch_size=32, split="val", apply_fn=None):
     batches = prepare_hellaswag_batches(split=split, batch_size=batch_size)
     pending = []
     for tokens, mask, labels, valid_count in batches:
         preds = hellaswag_batch_preds(
-            params, tokens, mask, use_rope=use_rope, compute_dtype=compute_dtype
+            params, tokens, mask, use_rope=use_rope, compute_dtype=compute_dtype, apply_fn=apply_fn
         )
         pending.append((preds, labels, valid_count))
 

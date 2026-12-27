@@ -7,6 +7,7 @@ $ python fineweb.py
 Will save shards to the local directory "edu_fineweb10B".
 """
 
+import argparse
 import os
 import multiprocessing as mp
 import numpy as np
@@ -15,16 +16,32 @@ from datasets import load_dataset # pip install datasets
 from tqdm import tqdm # pip install tqdm
 
 # ------------------------------------------
-local_dir = "edu_fineweb10B"
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Tokenize FineWeb-Edu into uint16 .npy shards")
+    parser.add_argument("--n-shards", type=int, default=100, help="number of shards to write (shard 0 is 'val', rest 'train')")
+    parser.add_argument("--shard-size", type=int, default=int(1e8), help="tokens per shard")
+    parser.add_argument("--out-dir", type=str, default=None, help="output directory (default: <script dir>/edu_fineweb10B)")
+    parser.add_argument("--nprocs", type=int, default=None, help="tokenizer processes (default: cpu_count // 2)")
+    parser.add_argument("--stream", type=int, default=1, help="1 = HF streaming (fast, no full download); 0 = full split download")
+    return parser.parse_args()
+
+_args = parse_args()
+local_dir = _args.out_dir if _args.out_dir is not None else os.path.join(os.path.dirname(__file__), "edu_fineweb10B")
 remote_name = "sample-10BT"
-shard_size = int(1e8) # 100M tokens per shard, total of 100 shards
+shard_size = _args.shard_size
 
 # create the cache the local directory if it doesn't exist yet
-DATA_CACHE_DIR = os.path.join(os.path.dirname(__file__), local_dir)
+DATA_CACHE_DIR = local_dir
 os.makedirs(DATA_CACHE_DIR, exist_ok=True)
 
-# download the dataset
-fw = load_dataset("HuggingFaceFW/fineweb-edu", name=remote_name, split="train")
+# download (or stream) the dataset
+fw = load_dataset(
+    "HuggingFaceFW/fineweb-edu",
+    name=remote_name,
+    split="train",
+    streaming=bool(_args.stream),
+)
 
 # init the tokenizer
 enc = tiktoken.get_encoding("gpt2")
@@ -42,7 +59,7 @@ def write_datafile(filename, tokens_np):
     np.save(filename, tokens_np)
 
 # tokenize all documents and write output shards, each of shard_size tokens (last shard has remainder)
-nprocs = max(1, os.cpu_count()//2)
+nprocs = _args.nprocs if _args.nprocs is not None else max(1, os.cpu_count()//2)
 with mp.Pool(nprocs) as pool:
     shard_index = 0
     # preallocate buffer to hold current shard
@@ -74,6 +91,9 @@ with mp.Pool(nprocs) as pool:
             # populate the next shard with the leftovers of the current doc
             all_tokens_np[0:len(tokens)-remainder] = tokens[remainder:]
             token_count = len(tokens)-remainder
+
+        if shard_index >= _args.n_shards:
+            break
 
     # write any remaining tokens as the last shard
     if token_count != 0:
