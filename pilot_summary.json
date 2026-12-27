@@ -1,0 +1,336 @@
+{
+  "A": {
+    "arm": "A",
+    "steps": 1907,
+    "tokens": 999817216,
+    "evals": [
+      {
+        "step": 250,
+        "train_loss": 4.841625690460205,
+        "val_loss": 4.8310627937316895,
+        "hellaswag": 0.2364070902210715,
+        "elapsed_s": 888.2
+      },
+      {
+        "step": 500,
+        "train_loss": 4.032081604003906,
+        "val_loss": 4.147726058959961,
+        "hellaswag": 0.2476598287193786,
+        "elapsed_s": 1747.1
+      },
+      {
+        "step": 750,
+        "train_loss": 3.8687877655029297,
+        "val_loss": 3.8517394065856934,
+        "hellaswag": 0.25433180641306513,
+        "elapsed_s": 2606.1
+      },
+      {
+        "step": 1000,
+        "train_loss": 3.708178997039795,
+        "val_loss": 3.6943509578704834,
+        "hellaswag": 0.2577175861382195,
+        "elapsed_s": 3464.7
+      },
+      {
+        "step": 1250,
+        "train_loss": 3.499083995819092,
+        "val_loss": 3.5981199741363525,
+        "hellaswag": 0.2551284604660426,
+        "elapsed_s": 4323.1
+      },
+      {
+        "step": 1500,
+        "train_loss": 3.599097967147827,
+        "val_loss": 3.52799916267395,
+        "hellaswag": 0.2625970922127066,
+        "elapsed_s": 5181.8
+      },
+      {
+        "step": 1750,
+        "train_loss": 3.485947370529175,
+        "val_loss": 3.4908106327056885,
+        "hellaswag": 0.26249751045608444,
+        "elapsed_s": 6041.0
+      },
+      {
+        "step": 1907,
+        "train_loss": 3.4591481685638428,
+        "val_loss": 3.478825092315674,
+        "hellaswag": 0.2599083847839076,
+        "elapsed_s": 6584.0
+      }
+    ],
+    "mean_step_s": 3.3894,
+    "tokens_per_s": 154685,
+    "total_s": 6584.0,
+    "post": {
+      "val_ppl_int8": 32.44,
+      "val_ppl_int4": 38.8533,
+      "val_loss_L2048": 3.779,
+      "val_loss_L4096": 4.5242,
+      "passkey_L512": "0/4",
+      "passkey_L1024": "0/4",
+      "passkey_L2048": "0/4",
+      "passkey_L4096": "0/4"
+    }
+  },
+  "B": {
+    "arm": "B",
+    "steps": 1907,
+    "tokens": 999817216,
+    "evals": [
+      {
+        "step": 250,
+        "train_loss": 12.719767570495605,
+        "val_loss": 12.787946701049805,
+        "hellaswag": 0.25164309898426607,
+        "elapsed_s": 852.5
+      },
+      {
+        "step": 500,
+        "train_loss": 12.678345680236816,
+        "val_loss": 12.652375221252441,
+        "hellaswag": 0.25542720573590916,
+        "elapsed_s": 1700.7
+      },
+      {
+        "step": 750,
+        "train_loss": 11.88602066040039,
+        "val_loss": 11.962101936340332,
+        "hellaswag": 0.2485560645289783,
+        "elapsed_s": 2550.7
+      },
+      {
+        "step": 1000,
+        "train_loss": 11.802648544311523,
+        "val_loss": 11.754035949707031,
+        "hellaswag": 0.2440748854809799,
+        "elapsed_s": 3406.5
+      },
+      {
+        "step": 1250,
+        "train_loss": 11.528884887695312,
+        "val_loss": 11.519051551818848,
+        "hellaswag": 0.24995020912168892,
+        "elapsed_s": 4268.1
+      },
+      {
+        "step": 1500,
+        "train_loss": 11.284299850463867,
+        "val_loss": 11.282167434692383,
+        "hellaswag": 0.2610037841067516,
+        "elapsed_s": 5132.2
+      },
+      {
+        "step": 1750,
+        "train_loss": 11.184264183044434,
+        "val_loss": 11.17013931274414,
+        "hellaswag": 0.26538538139812784,
+        "elapsed_s": 5999.0
+      },
+      {
+        "step": 1907,
+        "train_loss": 11.127464294433594,
+        "val_loss": 11.124126434326172,
+        "hellaswag": 0.25781716789484166,
+        "elapsed_s": 6547.8
+      }
+    ],
+    "mean_step_s": 3.3857,
+    "tokens_per_s": 154852,
+    "total_s": 6547.8,
+    "post": {
+      "val_ppl_int8": 67715.9746,
+      "val_ppl_int4": 59243.6133,
+      "val_loss_L2048": 11.1115,
+      "val_loss_L4096": 11.0832,
+      "passkey_L512": "0/4",
+      "passkey_L1024": "0/4",
+      "passkey_L2048": "0/4",
+      "passkey_L4096": "0/4"
+    }
+  },
+  "C": {
+    "arm": "C",
+    "steps": 1907,
+    "tokens": 999817216,
+    "evals": [
+      {
+        "step": 250,
+        "train_loss": 5.825581073760986,
+        "val_loss": 5.838067531585693,
+        "hellaswag": 0.2453694483170683,
+        "elapsed_s": 1031.8
+      },
+      {
+        "step": 500,
+        "train_loss": 5.160918712615967,
+        "val_loss": 5.276707172393799,
+        "hellaswag": 0.2364070902210715,
+        "elapsed_s": 2030.1
+      },
+      {
+        "step": 750,
+        "train_loss": 5.068054676055908,
+        "val_loss": 5.058121681213379,
+        "hellaswag": 0.23521210914160526,
+        "elapsed_s": 3029.3
+      },
+      {
+        "step": 1000,
+        "train_loss": 4.919713020324707,
+        "val_loss": 4.921015739440918,
+        "hellaswag": 0.2392949611631149,
+        "elapsed_s": 4028.9
+      },
+      {
+        "step": 1250,
+        "train_loss": 4.747867584228516,
+        "val_loss": 4.843102931976318,
+        "hellaswag": 0.23959370643298147,
+        "elapsed_s": 5029.1
+      },
+      {
+        "step": 1500,
+        "train_loss": 4.853042125701904,
+        "val_loss": 4.777409076690674,
+        "hellaswag": 0.24138617805218085,
+        "elapsed_s": 6029.9
+      },
+      {
+        "step": 1750,
+        "train_loss": 4.712159156799316,
+        "val_loss": 4.746000289916992,
+        "hellaswag": 0.23979286994622584,
+        "elapsed_s": 7030.7
+      },
+      {
+        "step": 1907,
+        "train_loss": 4.735935688018799,
+        "val_loss": 4.734706878662109,
+        "hellaswag": 0.2416849233220474,
+        "elapsed_s": 7663.5
+      }
+    ],
+    "mean_step_s": 3.9514,
+    "tokens_per_s": 132684,
+    "total_s": 7663.5,
+    "post": {
+      "val_ppl_int8": 113.895,
+      "val_ppl_int4": 157.1983,
+      "val_loss_L2048": 4.7742,
+      "val_loss_L4096": 4.9363,
+      "passkey_L512": "0/4",
+      "passkey_L1024": "0/4",
+      "passkey_L2048": "0/4",
+      "passkey_L4096": "0/4"
+    }
+  },
+  "D": {
+    "arm": "D",
+    "steps": 1907,
+    "tokens": 999817216,
+    "evals": [
+      {
+        "step": 250,
+        "train_loss": 4.8486409187316895,
+        "val_loss": 4.836446762084961,
+        "hellaswag": 0.23690499900418244,
+        "elapsed_s": 2374.1
+      },
+      {
+        "step": 500,
+        "train_loss": 4.045661449432373,
+        "val_loss": 4.159160137176514,
+        "hellaswag": 0.24975104560844452,
+        "elapsed_s": 4728.2
+      },
+      {
+        "step": 750,
+        "train_loss": 3.880934000015259,
+        "val_loss": 3.8627877235412598,
+        "hellaswag": 0.25114519020115517,
+        "elapsed_s": 7083.3
+      },
+      {
+        "step": 1000,
+        "train_loss": 3.717228889465332,
+        "val_loss": 3.7033581733703613,
+        "hellaswag": 0.25941047600079664,
+        "elapsed_s": 9439.4
+      },
+      {
+        "step": 1250,
+        "train_loss": 3.5051145553588867,
+        "val_loss": 3.605624198913574,
+        "hellaswag": 0.2546305516829317,
+        "elapsed_s": 11795.4
+      },
+      {
+        "step": 1500,
+        "train_loss": 3.6055543422698975,
+        "val_loss": 3.535717725753784,
+        "hellaswag": 0.25801633140808605,
+        "elapsed_s": 14359.7
+      },
+      {
+        "step": 1750,
+        "train_loss": 3.4914660453796387,
+        "val_loss": 3.499061346054077,
+        "hellaswag": 0.2605058753236407,
+        "elapsed_s": 16716.5
+      },
+      {
+        "step": 1907,
+        "train_loss": 3.464689254760742,
+        "val_loss": 3.4870986938476562,
+        "hellaswag": 0.2605058753236407,
+        "elapsed_s": 18202.1
+      }
+    ],
+    "mean_step_s": 9.4786,
+    "tokens_per_s": 55313,
+    "total_s": 18202.1,
+    "post": {
+      "val_ppl_int8": 32.7037,
+      "val_ppl_int4": 38.3484,
+      "val_loss_L2048": 3.4668,
+      "val_loss_L4096": 3.6418,
+      "passkey_L512": "0/4",
+      "passkey_L1024": "0/4",
+      "passkey_L2048": "0/4",
+      "passkey_L4096": "0/4"
+    }
+  },
+  "B_ms8": {
+    "arm": "B",
+    "muon_scale": 0.125,
+    "partial": true,
+    "stopped_at_step": 750,
+    "evals": [
+      {
+        "step": 250,
+        "train_loss": 13.11082649230957,
+        "val_loss": 13.122705459594727,
+        "hellaswag": 0.24387572196773552,
+        "elapsed_s": 888.2
+      },
+      {
+        "step": 500,
+        "train_loss": 11.619166374206543,
+        "val_loss": 11.54388427734375,
+        "hellaswag": 0.2394941246763593,
+        "elapsed_s": 1731.8
+      },
+      {
+        "step": 750,
+        "train_loss": 11.826552391052246,
+        "val_loss": 11.809825897216797,
+        "hellaswag": 0.25194184425413263,
+        "elapsed_s": 2577.5
+      }
+    ],
+    "note": "ended early per request; trajectory 12.14@50 -> 11.51@900 (no spike at 1/8 scale, but trunk learns ~4x slower than AdamW: Muon branch moves 0.114x lr/entry vs AdamW 0.50x)"
+  }
+}
