@@ -44,7 +44,7 @@ MACRO_TOKENS = 524288  # B(16) * L(1024) * K(32)
 ENC = tiktoken.get_encoding("gpt2")
 
 
-def build_arm(name, compute_dtype, max_steps):
+def build_arm(name, compute_dtype, max_steps, muon_scale=1.0):
     """Return (params, optimizer_state, train_step, apply_fn) for an arm."""
     params = Transformer.init(
         jax.random.PRNGKey(0), VOCAB, HEADS, HIDDEN, LAYERS, SEQ, True, True
@@ -69,7 +69,7 @@ def build_arm(name, compute_dtype, max_steps):
         warmup_steps=warmup, decay_steps=max_steps, end_value=max_lr * 0.1,
     )
     if use_muon:
-        optimizer = pilot_arms.MuonAdamW(schedule)
+        optimizer = pilot_arms.MuonAdamW(schedule, muon_scale=muon_scale)
     else:
         mask = jax.tree.map(lambda x: x.ndim >= 2, params)
         optimizer = optax.chain(
@@ -107,11 +107,13 @@ def eval_hellaswag(params, apply_fn, compute_dtype, batch_size=32):
 
 
 def train_arm(name, args, compute_dtype, max_steps, summary):
-    params, opt_state, train_step, apply_fn = build_arm(name, compute_dtype, max_steps)
+    params, opt_state, train_step, apply_fn = build_arm(
+        name, compute_dtype, max_steps, muon_scale=args.muon_scale
+    )
     dataloader = DataLoaderLite(16, SEQ, "train", data_root=args.data_dir)
     valloader = DataLoaderLite(16, SEQ, "val", data_root=args.data_dir)
 
-    log_path = f"pilot_{name}.jsonl"
+    log_path = f"pilot_{name}{args.tag}.jsonl"
     arm_rec = {"arm": name, "steps": max_steps, "tokens": max_steps * MACRO_TOKENS,
                "evals": []}
     t_start = time.time()
@@ -148,8 +150,8 @@ def train_arm(name, args, compute_dtype, max_steps, summary):
     arm_rec["mean_step_s"] = round(float(np.mean(steady)), 4)
     arm_rec["tokens_per_s"] = round(MACRO_TOKENS / float(np.mean(steady)))
     arm_rec["total_s"] = round(time.time() - t_start, 1)
-    summary[name] = arm_rec
-    with open(f"pilot_{name}_params.pkl", "wb") as f:
+    summary[name + args.tag] = arm_rec
+    with open(f"pilot_{name}{args.tag}_params.pkl", "wb") as f:
         pickle.dump(params, f)
     print(f"Arm {name} done in {arm_rec['total_s']/3600:.2f} h "
           f"({arm_rec['tokens_per_s']:,} tok/s steady); checkpoint saved.", flush=True)
@@ -250,6 +252,8 @@ def main():
     parser.add_argument("--no-train", action="store_true")
     parser.add_argument("--no-post", action="store_true")
     parser.add_argument("--summary", type=str, default="pilot_summary.json")
+    parser.add_argument("--muon-scale", type=float, default=1.0)
+    parser.add_argument("--tag", type=str, default="", help="suffix for pilot_<arm><tag>.jsonl outputs")
     args = parser.parse_args()
 
     compute_dtype = jnp.bfloat16 if args.dtype == "bfloat16" else jnp.float32
@@ -266,7 +270,7 @@ def main():
             with open(args.summary, "w") as f:
                 json.dump(summary, f, indent=2)
         else:
-            pkl = f"pilot_{name}_params.pkl"
+            pkl = f"pilot_{name}{args.tag}_params.pkl"
             if not os.path.exists(pkl):
                 print(f"Arm {name}: no checkpoint {pkl}, skipping post probes", flush=True)
                 continue
@@ -284,7 +288,7 @@ def main():
         post.update(probe_quant(params, apply_fn, compute_dtype, valloader))
         post.update(probe_length_extrap(params, apply_fn, compute_dtype, valloader))
         post.update(probe_passkey(params, apply_fn, compute_dtype))
-        summary.setdefault(name, {"arm": name})["post"] = post
+        summary.setdefault(name + args.tag, {"arm": name})["post"] = post
         print(f"Arm {name} post: {json.dumps(post)}", flush=True)
         with open(args.summary, "w") as f:
             json.dump(summary, f, indent=2)
@@ -293,7 +297,7 @@ def main():
         json.dump(summary, f, indent=2)
     print("\n=== Pilot summary ===", flush=True)
     for name in arms:
-        rec = summary.get(name, {})
+        rec = summary.get(name + args.tag, {})
         evals = rec.get("evals", [])
         last = evals[-1] if evals else {}
         print(f"Arm {name}: val={last.get('val_loss')} hellaswag={last.get('hellaswag')} "

@@ -64,11 +64,12 @@ class MuonAdamW:
     Global-norm clipping (1.0) is applied before both branches.
     """
 
-    def __init__(self, schedule_fn, momentum=0.95, ns_steps=5, clip=1.0):
+    def __init__(self, schedule_fn, momentum=0.95, ns_steps=5, clip=1.0, muon_scale=1.0):
         self.schedule_fn = schedule_fn
         self.momentum = momentum
         self.ns_steps = ns_steps
         self.clip = clip
+        self.muon_scale = muon_scale
 
     def init(self, params):
         mask = jax.tree.map(lambda x: x.ndim >= 2, params)
@@ -100,9 +101,9 @@ class MuonAdamW:
             if in_blocks and not is_bias and m.ndim in (2, 3) and m.shape[0] > 1:
                 if m.ndim == 3:  # attention weights (e, h, k) -> (e, h*k) fused
                     m2 = m.reshape(m.shape[0], -1)
-                    o = newton_schulz5(m2, steps=self.ns_steps) * jnp.sqrt(max(m2.shape)) * lr
+                    o = newton_schulz5(m2, steps=self.ns_steps) * jnp.sqrt(max(m2.shape)) * lr * self.muon_scale
                     return o.reshape(m.shape)
-                return newton_schulz5(m, steps=self.ns_steps) * jnp.sqrt(max(m.shape)) * lr
+                return newton_schulz5(m, steps=self.ns_steps) * jnp.sqrt(max(m.shape)) * lr * self.muon_scale
             return a
 
         upd = jax.tree.map_with_path(merge, mom, upd_a)
